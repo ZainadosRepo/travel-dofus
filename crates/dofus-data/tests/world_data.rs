@@ -87,10 +87,8 @@ fn most_surface_maps_reach_a_zaap() {
 
 /// Marker pictures the client itself does not ship (checked in its UI bundles); the app shows its
 /// fallback picture for them. A new entry needs the same check, not just a line here.
-const NOT_IN_CLIENT: &[&str] = &[
-    // "Portail vers la Source" (3.7.13): `uidarkstone` has 474 and 476, no 475.
-    "475",
-];
+/// Empty since 3.8.4: the client now ships 475 ("Portail vers la Source").
+const NOT_IN_CLIENT: &[&str] = &[];
 
 #[test]
 fn every_icon_and_portrait_was_exported() {
