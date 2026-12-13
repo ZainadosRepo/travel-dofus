@@ -5,7 +5,7 @@
 
 Petite fenêtre toujours au-dessus de Dofus 3 : on cherche un PNJ, une zone, un zaap, un repère de la carte (banque, atelier…) ou une position `x,y`, et l'appli copie le trajet : `/zaap` du zaap le plus proche de la cible (répété par l'anti lag), puis `/travel x,y`.
 
-Les données (2 080 PNJ placés par les quêtes, 47 zaaps, 834 repères, 15 409 cartes et le graphe de déplacement du jeu, noms dans les 5 langues) sont extraites des fichiers du client et embarquées dans l'appli : aucune connexion n'est nécessaire. L'interface reprend les 11 thèmes, la police (Lexend), les icônes de la carte et les portraits des boss et le visage des PNJ de Dofus 3.
+Les données (2 080 PNJ placés par les quêtes, 47 zaaps, 834 repères, 15 409 cartes et le graphe de déplacement du jeu, noms dans les 5 langues) sont extraites des fichiers du client et embarquées dans l'appli, police comprise : la seule connexion est la recherche de mise à jour sur GitHub au lancement. L'interface reprend les 11 thèmes, la police (Lexend), les icônes de la carte et les portraits des boss et le visage des PNJ de Dofus 3.
 
 ## Télécharger
 
