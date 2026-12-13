@@ -15,7 +15,7 @@ const els = Object.fromEntries(
     "query", "results", "tip", "empty", "banner", "toast", "menu",
     "settings", "profile", "copy-mode", "theme", "lang", "antilag", "antilag-value", "opacity", "opacity-value",
     "customs-list", "fixes-list", "status",
-    "editor", "editor-form", "editor-title", "editor-fields", "editor-error",
+    "editor", "editor-form", "editor-title", "editor-fields", "editor-error", "editor-submit",
   ].map((id) => [id, $(id)]),
 );
 
@@ -365,12 +365,14 @@ function editCustom(existing) {
   });
 }
 
-function deleteCustom(id) {
-  change((s) => {
-    s.customs = s.customs.filter((c) => c.id !== id);
-    delete s.fixes[`custom:${id}`];
-    for (const p of s.profiles) p.favorites = p.favorites.filter((f) => !(f.kind === "custom" && f.id === id));
-  });
+function deleteCustom(c) {
+  confirmDelete("Supprimer la position", `« ${c.name} » sera supprimée, ainsi que des favoris de tous les profils.`, () =>
+    change((s) => {
+      s.customs = s.customs.filter((x) => x.id !== c.id);
+      delete s.fixes[`custom:${c.id}`];
+      for (const p of s.profiles) p.favorites = p.favorites.filter((f) => !(f.kind === "custom" && f.id === c.id));
+    }),
+  );
 }
 
 // ---------- menu
@@ -387,7 +389,7 @@ function openMenu(place, anchor) {
   if (place.fixed) items.push(["Rétablir l'original", () => restore(placeKey(place))]);
   if (place.kind === "custom") {
     const c = settings.customs.find((x) => x.id === place.id);
-    if (c) items.push(["Modifier", () => editCustom(c)], ["Supprimer", () => deleteCustom(c.id)]);
+    if (c) items.push(["Modifier", () => editCustom(c)], ["Supprimer", () => deleteCustom(c)]);
   }
   for (const mode of COPY_MODES) {
     items.push([`Copier : ${mode.label}`, () => copy(commandFor(mode.id, place, { antiLag: settings.antiLag, zaap: fixOf(place)?.zaap }))]);
@@ -427,10 +429,12 @@ function iconPicker(f) {
   return set;
 }
 
-function openEditor({ title, fields, onSave }) {
+function openEditor({ title, message, fields = [], submitLabel = "Enregistrer", onSave }) {
   els["editor-title"].textContent = title;
   els["editor-error"].hidden = true;
+  els["editor-submit"].textContent = submitLabel;
   els["editor-fields"].replaceChildren(
+    ...(message ? [el("p", "help", message)] : []),
     ...fields.map((f) => {
       if (f.type === "icon") return iconPicker(f);
       const label = el("label", "field", f.label);
@@ -453,6 +457,11 @@ function openEditor({ title, fields, onSave }) {
   onEditorSave = onSave;
   els.editor.showModal();
   els["editor-fields"].querySelector("input, select")?.focus();
+}
+
+// window.confirm is replaced by the dialog plugin with an async, permission-gated call: use our own dialog.
+function confirmDelete(title, message, onConfirm) {
+  openEditor({ title, message, submitLabel: "Supprimer", onSave: onConfirm });
 }
 
 els["editor-form"].addEventListener("submit", (event) => {
@@ -497,7 +506,7 @@ function renderSettingsPanel() {
       const pict = el("span", "pict custom");
       pict.append(icon(c.icon));
       pict.style.setProperty("--custom", c.color);
-      li.append(pict, el("span", "grow", `${c.name} [${c.x},${c.y}]`), button("Modifier", "btn secondary", () => editCustom(c)), button("Supprimer", "btn secondary", () => deleteCustom(c.id)));
+      li.append(pict, el("span", "grow", `${c.name} [${c.x},${c.y}]`), button("Modifier", "btn secondary", () => editCustom(c)), button("Supprimer", "btn secondary", () => deleteCustom(c)));
       return li;
     }),
   );
@@ -532,11 +541,13 @@ $("profile-rename").addEventListener("click", () =>
   askProfileName("Renommer le profil", profile().name, (name) => change(() => (profile().name = name), { refresh: false })),
 );
 $("profile-delete").addEventListener("click", () => {
-  if (settings.profiles.length < 2 || !confirm(`Supprimer le profil « ${profile().name} » et ses favoris ?`)) return;
-  change((s) => {
-    s.profiles = s.profiles.filter((p) => p.id !== s.profile);
-    s.profile = s.profiles[0].id;
-  });
+  if (settings.profiles.length < 2) return;
+  confirmDelete("Supprimer le profil", `Le profil « ${profile().name} » et ses favoris seront supprimés.`, () =>
+    change((s) => {
+      s.profiles = s.profiles.filter((p) => p.id !== s.profile);
+      s.profile = s.profiles[0].id;
+    }),
+  );
 });
 $("custom-add").addEventListener("click", () => editCustom(null));
 
