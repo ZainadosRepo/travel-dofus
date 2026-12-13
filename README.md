@@ -5,7 +5,9 @@
 
 Petite fenêtre toujours au-dessus de Dofus 3 : on cherche un PNJ, une zone, un zaap, un repère de la carte (banque, atelier…) ou une position `x,y`, et l'appli copie le trajet : `/zaap` du zaap le plus proche de la cible (répété par l'anti lag), puis `/travel x,y`.
 
-Les données (2 080 PNJ placés par les quêtes, 47 zaaps, 834 repères, 15 409 cartes et le graphe de déplacement du jeu, noms dans les 5 langues) sont extraites des fichiers du client et embarquées dans l'appli, police comprise : la seule connexion est la recherche de mise à jour sur GitHub au lancement. L'interface reprend les 11 thèmes, la police (Lexend), les icônes de la carte et les portraits des boss et le visage des PNJ de Dofus 3.
+Les PNJ, zaaps, repères et cartes du jeu, avec leurs noms dans les 5 langues, viennent des fichiers du client et sont embarqués dans l'appli. Sa seule connexion est la recherche de mise à jour sur GitHub, au lancement.
+
+L'interface reprend les 11 thèmes de Dofus 3, sa police (Lexend) et ses images : icônes de la carte, portraits des boss, visages des PNJ.
 
 ## Télécharger
 
@@ -97,7 +99,10 @@ node --test "tests/ui/*.test.js"
 cargo run --release -p dofus-data --bin extract
 ```
 
-Relit l'install en lecture seule (`%LOCALAPPDATA%\Ankama\Dofus-dofus3` sous Windows, ou le dossier passé en argument) et réécrit `data/world.json`, les icônes de `ui/icons/` et les portraits de boss de `ui/icons/monster/` (une trentaine de secondes). Il télécharge ensuite, avec `curl`, le visage des PNJ nouveaux ou modifiés depuis le service de rendu public d'Ankama vers `ui/icons/npc/` (quelques minutes la première fois, quelques secondes après un patch). S'il s'arrête (limite de requêtes, réseau), le relancer reprend où il en était. Les apparences que le service ne sait pas dessiner (il ne répond pas ou renvoie une erreur) sont notées dans `data/npc-faces-unavailable.txt` et ne sont plus redemandées : l'appli leur garde le « ! » de quête. Une apparence modifiée par un patch est retentée ; supprimer le fichier les retente toutes.
+- Lit l'install sans la modifier : `%LOCALAPPDATA%\Ankama\Dofus-dofus3` sous Windows, ou le dossier passé en argument.
+- Réécrit `data/world.json`, `ui/icons/` et les portraits de boss de `ui/icons/monster/`, en une trentaine de secondes.
+- Télécharge avec `curl` le visage des PNJ nouveaux ou modifiés, depuis le service de rendu public d'Ankama, vers `ui/icons/npc/`. Cela prend quelques minutes la première fois, quelques secondes après un patch. Interrompu, il reprend où il en était.
+- Note dans `data/npc-faces-unavailable.txt` les apparences que le service ne sait pas dessiner : elles gardent le « ! » de quête et ne sont plus redemandées, sauf si un patch les modifie. Supprimer ce fichier les retente toutes.
 
 ### Publier une version
 

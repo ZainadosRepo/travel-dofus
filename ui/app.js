@@ -219,8 +219,8 @@ function placeIcon(place, index) {
 
 /**
  * Hover card of a tile, which only shows its picture: name, position, zone and zaap. Tiles can
- * share a picture and a name (20 farmer workshops), so zone and zaap tell them apart. Replaces the
- * native `title`, which waits about a second before showing.
+ * share a picture and a name (20 farmer workshops), so zone and zaap tell them apart. Not the
+ * native `title`: it waits about a second before showing.
  */
 function showTip(place, li) {
   if (!place || !li) return hideTip();
