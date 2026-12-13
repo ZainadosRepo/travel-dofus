@@ -64,7 +64,7 @@ Un fichier illisible est mis de côté en `settings.json.bad` au lieu d'être é
 
 ### Après une mise à jour de Dofus
 
-⚙ indique en bas la version des données. Si Dofus installé est plus récent, un bandeau le signale : les PNJ ou zaaps ajoutés par le patch manquent jusqu'à la prochaine version de l'appli.
+⚙ indique en bas la version des données. Si Dofus installé est plus récent, un bandeau, que ✕ masque, le signale : les PNJ ou zaaps ajoutés par le patch manquent jusqu'à la prochaine version de l'appli.
 
 ## Développement
 

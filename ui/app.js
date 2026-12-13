@@ -416,9 +416,17 @@ function openMenu(place, anchor) {
     const c = settings.customs.find((x) => x.id === place.id);
     if (c) items.push(["Modifier", () => editCustom(c)], ["Supprimer", () => deleteCustom(c)]);
   }
-  for (const mode of COPY_MODES) {
-    items.push([`Copier : ${mode.label}`, () => copy(commandFor(mode.id, place, { antiLag: settings.antiLag, zaap: fixOf(place)?.zaap }))]);
-  }
+  // One entry for the copy modes keeps the menu short enough for a small window.
+  items.push(["Copier…", () => showMenu(copyItems(place), anchor)]);
+  showMenu(items, anchor);
+}
+
+function copyItems(place) {
+  const options = { antiLag: settings.antiLag, zaap: fixOf(place)?.zaap };
+  return COPY_MODES.map((mode) => [mode.label, () => copy(commandFor(mode.id, place, options))]);
+}
+
+function showMenu(items, anchor) {
   els.menu.replaceChildren(
     ...items.map(([label, action]) => {
       const item = button(label, "menu-item", () => {
@@ -655,7 +663,10 @@ async function showStatus() {
     const s = await invoke("data_status");
     els.status.textContent = `Données Dofus ${s.dataVersion} : ${s.npcs} PNJ, ${s.zaaps} zaaps, ${s.markers} repères.`;
     if (s.installedVersion && s.installedVersion !== s.dataVersion) {
-      els.banner.textContent = `Dofus est en ${s.installedVersion}, les données datent de ${s.dataVersion} : relance l'extraction.`;
+      const text = `Dofus ${s.installedVersion} : les ajouts du patch arriveront avec la prochaine version.`;
+      const hide = button("✕", "icon-btn", () => (els.banner.hidden = true), "Masquer");
+      hide.setAttribute("aria-label", "Masquer");
+      els.banner.replaceChildren(el("span", null, text), hide);
       els.banner.hidden = false;
     }
     if (s.shortcutError) toast(`Raccourci Ctrl + Alt + P indisponible : ${s.shortcutError}`, true);
