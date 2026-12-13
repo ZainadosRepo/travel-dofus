@@ -7,7 +7,7 @@ use dofus_data::search::{Place, Searcher};
 use dofus_data::world::{Lang, World};
 use serde::Serialize;
 use std::sync::OnceLock;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 /// Extracted by `cargo run -p dofus-data --bin extract`; checked by `crates/dofus-data/tests/world_data.rs`.
@@ -92,6 +92,7 @@ fn toggle_main_window(app: &AppHandle) {
             .unminimize()
             .and_then(|_| window.show())
             .and_then(|_| window.set_focus())
+            .and_then(|_| window.emit("summoned", ()))
     };
     if let Err(e) = result {
         eprintln!("Ctrl+Alt+P: {e}");

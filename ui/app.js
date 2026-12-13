@@ -29,7 +29,11 @@ let showingFavorites = false;
 let toastTimer;
 let tipTimer;
 let saveTimer;
+/** Resolves to false when the last write of the settings failed. */
+let saving = Promise.resolve(true);
 let searchTimer;
+/** Query whose results are on screen: Enter must not copy a result of an older one. */
+let shownQuery = null;
 
 // ---------- helpers
 
@@ -88,14 +92,21 @@ function copyPlace(place) {
 
 function save() {
   clearTimeout(saveTimer);
+  saveTimer = undefined;
   if (!canSave) return;
-  saveTimer = setTimeout(async () => {
-    try {
-      await invoke("save_settings", { settings });
-    } catch (error) {
+  saveTimer = setTimeout(writeSettings, 300);
+}
+
+function writeSettings() {
+  saveTimer = undefined;
+  saving = invoke("save_settings", { settings }).then(
+    () => true,
+    (error) => {
       toast(`Réglages non enregistrés : ${error}`, true);
-    }
-  }, 300);
+      return false;
+    },
+  );
+  return saving;
 }
 
 function change(mutate, { refresh = true } = {}) {
@@ -148,6 +159,7 @@ async function runSearch() {
     const result = await placesFor(query);
     if (id !== requestId) return;
     places = result;
+    shownQuery = query;
     showingFavorites = !query.trim();
     selected = Math.min(selected, Math.max(0, places.length - 1));
     render();
@@ -160,6 +172,15 @@ function scheduleSearch() {
   clearTimeout(searchTimer);
   selected = 0;
   searchTimer = setTimeout(runSearch, 120);
+}
+
+async function copySelected() {
+  if (shownQuery !== els.query.value) {
+    clearTimeout(searchTimer);
+    await runSearch();
+    if (shownQuery !== els.query.value) return;
+  }
+  if (places[selected]) copyPlace(places[selected]);
 }
 
 // ---------- rendering
@@ -237,6 +258,8 @@ function card(place, index) {
   li.addEventListener("click", () => {
     select(index);
     copyPlace(place);
+    // Arrow keys are read by the search field: keep them working after a click.
+    els.query.focus();
   });
   li.addEventListener("contextmenu", (event) => {
     event.preventDefault();
@@ -378,7 +401,9 @@ function deleteCustom(c) {
 // ---------- menu
 
 function closeMenu() {
+  const hadFocus = els.menu.contains(document.activeElement);
   els.menu.hidden = true;
+  if (hadFocus) els.query.focus();
 }
 
 function openMenu(place, anchor) {
@@ -582,7 +607,7 @@ els.query.addEventListener("keydown", (event) => {
   else if (event.key === "ArrowUp") select(selected - columns());
   else if (event.key === "ArrowRight" && atEnd) select(selected + 1);
   else if (event.key === "ArrowLeft" && atEnd && places.length) select(selected - 1);
-  else if (event.key === "Enter" && places[selected]) copyPlace(places[selected]);
+  else if (event.key === "Enter") copySelected();
   else if (event.key === "Tab" && !event.ctrlKey && !event.altKey) setCopyMode(nextMode(settings.copyMode, event.shiftKey ? -1 : 1));
   else if ((event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) && places[selected]) {
     openMenu(places[selected], els.results.children[selected]);
@@ -609,6 +634,18 @@ document.addEventListener("click", (event) => {
 });
 
 $("close").addEventListener("click", () => appWindow.close());
+// The close button and Alt + F4 both land here: write a change still waiting on its delay first.
+appWindow.onCloseRequested(async (event) => {
+  const pending = saveTimer !== undefined;
+  clearTimeout(saveTimer);
+  if (pending && !(await writeSettings())) event.preventDefault();
+  else await saving;
+});
+// Sent by Ctrl + Alt + P when it brings the window back.
+window.__TAURI__.event.listen("summoned", () => {
+  els.query.focus();
+  els.query.select();
+});
 $("minimize").addEventListener("click", () => appWindow.minimize());
 
 // ---------- start
